@@ -16,19 +16,22 @@ var quotes = [
     quote: "All we have to decide is what to do with the time that is given us.",
     source: "Gandalf",
     citation: "The Lord of the Rings: The Fellowship of the Ring",
-    year: "2001"
+    year: "2001",
+    genre: "Fantasy"
   },
   {
     quote: "Do or do not. There is no try.",
     source: "Yoda",
     citation: "Star Wars: Episode V – The Empire Strikes Back",
-    year: "1980"
+    year: "1980",
+    genre: "Sci-Fi"
   },
   {
     quote: "Part of the journey is the end.",
     source: "Tony Stark / Iron Man",
     citation: "Avengers: Endgame",
-    year: "2019"
+    year: "2019",
+    genre: "Superhero"
   },
   {
     quote: "It ain't about how hard you hit. It's about how hard you can get hit and keep moving forward.",
@@ -79,9 +82,65 @@ function printQuote() {
   if (selectedQuote.year) {
     html += `<span class="year">${selectedQuote.year}</span>`;
   }
+  if (selectedQuote.genre) {
+    html += `<span class="genre">${selectedQuote.genre}</span>`;
+  }
   html += "</p>"
+
+  getBackgroundWithContrastWCAG();
   document.getElementById('quote-box').innerHTML = html; 
 }
+
+const body = document.querySelector('body');
+
+const getBackgroundWithContrastWCAG = () => {
+  const r = Math.floor(Math.random() * 256);
+  const g = Math.floor(Math.random() * 256);
+  const b = Math.floor(Math.random() * 256);
+
+  // 1. Linearize sRGB channels
+  const linearize = (channel) => {
+    const sRGB = channel / 255;
+    return sRGB <= 0.03928
+      ? sRGB / 12.92
+      : Math.pow((sRGB + 0.055) / 1.055, 2.4);
+  };
+
+  // 2. Calculate WCAG Relative Luminance
+  const luminance =
+    0.2126 * linearize(r) +
+    0.7152 * linearize(g) +
+    0.0722 * linearize(b);
+
+  // 3. Pick black or white (0.179 is the exact mathematical crossover point)
+  const textColor = luminance > 0.179 ? '#000000' : '#ffffff';
+
+  const toHex = (c) => c.toString(16).padStart(2, '0');
+  const bgColor = `#${toHex(r)}${toHex(g)}${toHex(b)}`;
+
+  body.style.backgroundColor = bgColor;
+  body.style.color = textColor;
+};
+
+const auto = document.getElementById("auto-quote");
+
+let timerId = null;
+
+/* if auto enabled interval is set to print a new quote every 10 seconds */
+function autoQuote() {
+  if (auto.checked) {
+    if (timerId !== null) return;
+
+    timerId = setInterval(() => {
+      printQuote();
+    }, 10000);
+  } else {
+    clearInterval(timerId);
+    timerId = null;
+  }
+}
+
+auto.addEventListener("change", autoQuote);
 
 
 /***
